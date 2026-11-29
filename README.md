@@ -2,7 +2,7 @@
 This repo contains all of my solutions for [Advent of Code](https://adventofcode.com/), written in [Kotlin](https://kotlinlang.org).
 
 ## Years
-- [2025](current/src/main/kotlin/com/grappenmaker/aoc/year25)
+- [2025](archive/src/main/kotlin/com/grappenmaker/aoc/year25)
 - [2024](archive/src/main/kotlin/com/grappenmaker/aoc/year24)
 - [2023](archive/src/main/kotlin/com/grappenmaker/aoc/year23)
 - [2022](archive/src/main/kotlin/com/grappenmaker/aoc/year22)
@@ -17,7 +17,7 @@ This repo contains all of my solutions for [Advent of Code](https://adventofcode
 ## Leaderboard positions
 From 2025 onward, there was no more global leaderboard.
 
-### [2025](current/src/main/kotlin/com/grappenmaker/aoc/year25)
+### [2025](archive/src/main/kotlin/com/grappenmaker/aoc/year25)
 My times:
 ```
 Day   -Part 1-   -Part 2-

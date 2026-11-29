@@ -7,7 +7,7 @@ dependencies {
 }
 
 tasks {
-    val inputJar by registering(Jar::class) {
+    val inputJar = register<Jar>("inputJar") {
         dependsOn(classes)
         from(sourceSets.main.map { it.output.classesDirs })
         from(configurations.runtimeClasspath.map { conf ->

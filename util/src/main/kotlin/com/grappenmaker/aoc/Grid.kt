@@ -6,6 +6,7 @@ import com.grappenmaker.aoc.Direction.*
 import java.util.PriorityQueue
 import java.util.Queue
 import kotlin.collections.ArrayDeque
+import kotlin.enums.enumEntries
 import kotlin.math.abs
 import kotlin.math.absoluteValue
 import kotlin.math.max
@@ -16,7 +17,7 @@ import kotlin.math.sqrt
 // TODO: due to moving away from the distinction between mutable and regular grids in implementation,
 // TODO: we could remove a lot of duplicate code
 
-val dAdjacentSides = enumValues<Direction>().map { it.toPoint() }
+val dAdjacentSides = enumEntries<Direction>().map { it.toPoint() }
 val dAdjacentDiagonals = listOf(DOWN + RIGHT, UP + RIGHT, DOWN + LEFT, UP + LEFT)
 val dAllAdjacent = dAdjacentSides + dAdjacentDiagonals
 
@@ -115,7 +116,7 @@ operator fun Direction.times(n: Int) = Point(dx * n, dy * n)
 operator fun Direction.times(n: Long) = PointL(dx.toLong() * n, dy.toLong() * n)
 operator fun Direction.unaryMinus() = (-toPoint()).asDirection()
 
-fun Point.asDirection() = enumValues<Direction>().first { it.dx == x && it.dy == y }
+fun Point.asDirection() = enumEntries<Direction>().first { it.dx == x && it.dy == y }
 fun Point.deltaDir(other: Point) = (other - this).asDirection()
 
 data class Line(val a: Point, val b: Point) {
@@ -344,12 +345,12 @@ inline fun <T> MutableGrid<T>.mapInPlaceIndexedElements(transform: (Point, T) ->
 
 fun <T> MutableGrid<T>.setColumn(index: Int, values: List<T>) {
     require(values.size == height) { "Invalid length ${values.size} for height $height" }
-    column(index).zip(values).forEach { (point, value) -> this[point] = value }
+    column(index).zip(values).forEach { [point, value] -> this[point] = value }
 }
 
 fun <T> MutableGrid<T>.setRow(index: Int, values: List<T>) {
     require(values.size == width) { "Invalid length ${values.size} for width $width" }
-    row(index).zip(values).forEach { (point, value) -> this[point] = value }
+    row(index).zip(values).forEach { [point, value] -> this[point] = value }
 }
 
 fun <T> MutableGrid<T>.rotateRow(row: Int, amount: Int) = setRow(row, rowValues(row).rotate(amount))
@@ -548,9 +549,9 @@ inline fun <T> dijkstra(
 ): DijkstraPath<T>? {
     val seen = hashSetOf(initial)
     val cameFrom = hashMapOf<T, T>()
-    val queue = PriorityQueue<Pair<T, Int>>(compareBy { (_, c) -> c }).also { it.add(initial to 0) }
+    val queue = PriorityQueue<Pair<T, Int>>(compareBy { [_, c] -> c }).also { it.add(initial to 0) }
 
-    queue.drain { (current, currentCost) ->
+    queue.drain { [current, currentCost] ->
         if (isEnd(current)) return DijkstraPath(
             end = current,
             path = generateSequence(current) { cameFrom[it] }.toList().asReversed(),
@@ -610,7 +611,7 @@ inline fun <T> fillDistance(initial: T, neighbors: (T) -> Iterable<T>): Map<T, I
     val seen = hashSetOf(initial)
     val result = hashMapOf<T, Int>()
 
-    queue.drain { (p, dist) ->
+    queue.drain { [p, dist] ->
         if (p !in result) result[p] = dist
         neighbors(p).forEach { if (seen.add(it)) queue.addFirst(it to dist + 1) }
     }
@@ -624,7 +625,7 @@ inline fun <T> bfsDistance(initial: T, isEnd: (T) -> Boolean, neighbors: (T) -> 
     val queue = queueOf(initial to 0)
     val seen = hashSetOf(initial)
 
-    queue.drain { (p, dist) ->
+    queue.drain { [p, dist] ->
         if (isEnd(p)) return BFSDistanceResult(BFSResult(p, seen), dist)
         neighbors(p).forEach { if (seen.add(it)) queue.addFirst(it to dist + 1) }
     }

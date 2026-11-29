@@ -2,13 +2,13 @@
 
 package com.grappenmaker.aoc
 
-import com.grappenmaker.aoc.years.year2025
+import com.grappenmaker.aoc.year26.year2026
 import java.nio.file.Files
 import kotlin.io.path.absolutePathString
 import kotlin.io.path.readLines
 import kotlin.system.exitProcess
 
-val years = listOf(year2025)
+val years = listOf(year2026)
 val puzzles = years.flatMap { it.puzzles }
 
 fun main(args: Array<String>) {

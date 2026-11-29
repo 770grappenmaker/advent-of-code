@@ -5,7 +5,7 @@ package com.grappenmaker.aoc
 fun <T> List<T>.toDLL() = toDLLS().first()
 
 fun <T> List<T>.toDLLS() = if (isEmpty()) error("Cannot turn empty list into DLL") else map { DLL(it) }.also {
-    (it.plusElement(it.first())).zipWithNext { a, b ->
+    (it.asSequence().plusElement(it.first())).windowed(2).forEach { [a, b] ->
         a.next = b
         b.prev = a
     }

@@ -74,6 +74,23 @@ fun eventDay() = if (isAdvent()) now().dayOfMonth else null
 fun inputsDir(year: Int): Path = Path("inputs", year.toString())
 fun inputName(day: Int, title: String = "day") = "$title-${day.toString().padStart(2, '0')}.txt"
 
+private fun String.copyToClipboardXorg() {
+    val selection = StringSelection(this)
+    Toolkit.getDefaultToolkit().systemClipboard.setContents(selection, selection)
+}
+
+private fun String.copyToClipboardWayland() {
+    // do not free resources because that effectively does waitpid() but it backgrounds itself to serve the clipboard
+    ProcessBuilder("wl-copy").start().outputStream.bufferedWriter().use {
+        it.write(this)
+        it.flush()
+    }
+}
+
+fun String.copyToClipboard() {
+    if ("WAYLAND_DISPLAY" in System.getenv()) copyToClipboardWayland() else copyToClipboardXorg()
+}
+
 fun runPuzzle(puzzle: Puzzle, input: List<String>) {
     println("Day ${puzzle.day} (${puzzle.dayURL})")
 
@@ -94,9 +111,7 @@ fun runPuzzle(puzzle: Puzzle, input: List<String>) {
 
     listOf(context.partOneDelegate, context.partTwoDelegate).findLast { it.touched }?.let { d ->
         runCatching {
-            val selection = StringSelection(d.underlying)
-            Toolkit.getDefaultToolkit().systemClipboard.setContents(selection, selection)
-
+            d.underlying.copyToClipboard()
             println("Copied \"${d.underlying}\" to clipboard")
         }.onFailure { println("Failed to copy to clipboard!") }
     }

@@ -849,7 +849,10 @@ fun <T> Set<T>.asWeightedGraph(dist: (from: T, to: T) -> Int = { _, _ -> 1 }, ne
                     continue
                 }
 
-                neighbors(curr).filter { seen.add(it) }.map { queue.addLast(it to d + dist(curr, it)) }
+                for (neigh in neighbors(curr)) {
+                    if (!seen.add(neigh)) continue
+                    queue.addLast(neigh to d + dist(curr, neigh))
+                }
             }
         }
     }
@@ -932,7 +935,7 @@ fun <T> MutableList<T>.addN(n: Int, el: T) {
     repeat(n) { add(el) }
 }
 
-inline fun <E> buildMutableList(@BuilderInference builderAction: MutableList<E>.() -> Unit) =
+inline fun <E> buildMutableList(builderAction: MutableList<E>.() -> Unit) =
     mutableListOf<E>().apply(builderAction)
 
 fun <T> Sequence<T>.split(cond: (T) -> Boolean): Sequence<List<T>> = sequence {

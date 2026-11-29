@@ -7,9 +7,9 @@ repositories {
 }
 
 kotlin {
-    jvmToolchain(24)
+    jvmToolchain(27)
+
     compilerOptions {
-        languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_2)
-        apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_2)
+        freeCompilerArgs.add("-Xname-based-destructuring=only-syntax")
     }
 }
