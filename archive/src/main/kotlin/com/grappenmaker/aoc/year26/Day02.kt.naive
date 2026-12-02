@@ -1,0 +1,45 @@
+package com.grappenmaker.aoc.year26
+
+import com.grappenmaker.aoc.*
+import com.grappenmaker.aoc.ksp.PuzzleEntry
+
+@PuzzleEntry
+fun PuzzleSet.day02() = puzzle(day = 2) {
+    val cs = input.map { "roygbv".indexOf(it) }
+    var p1 = 0
+    var curr = 0
+
+    fun Int.dist() = (this - curr).let { if (it <= 0) it + 6 else it }
+
+    for (c in cs) {
+        p1 += c.dist()
+        curr = c
+    }
+
+    partOne = p1
+    curr = 0
+
+    var p2 = 0
+
+    val counts = cs.frequencies().toCounter()
+    val todo = counts.keys.toMutableSet()
+
+    while (todo.isNotEmpty()) {
+        val opt = todo.maxBy { it.dist() }
+
+        // microoptimization :P almost everything goes through this case, but it can be omitted fine
+        if (opt == curr) {
+            p2 += 6 * counts[opt]
+            curr = opt
+            todo -= opt
+            continue
+        }
+
+        p2 += opt.dist()
+        curr = opt
+
+        if (--counts[opt] <= 0) todo -= opt
+    }
+
+    partTwo = p2
+}

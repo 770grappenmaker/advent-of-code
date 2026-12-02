@@ -17,6 +17,14 @@ This repo contains all of my solutions for [Advent of Code](https://adventofcode
 ## Leaderboard positions
 From 2025 onward, there was no more global leaderboard.
 
+### [2026](archive/src/main/kotlin/com/grappenmaker/aoc/year26)
+My times:
+```
+Day   -Part 1-   -Part 2-
+  2   00:01:56   00:04:25
+  1   00:01:26   00:01:37
+```
+
 ### [2025](archive/src/main/kotlin/com/grappenmaker/aoc/year25)
 My times:
 ```
