@@ -9,6 +9,7 @@ import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import kotlin.io.path.Path
 import kotlin.io.path.readLines
+import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 import kotlin.system.measureNanoTime
 
@@ -45,6 +46,32 @@ class SolveContext(val puzzle: Puzzle, val inputLines: List<String>) {
     val partTwoDelegate = PartDelegate(2)
     var partOne: Any by partOneDelegate
     var partTwo: Any by partTwoDelegate
+
+    private class TypedAnswer<T>(
+        default: T,
+        private val part: PartDelegate
+    ) : ReadWriteProperty<Any?, T> {
+        private var box: T = default
+
+        override fun getValue(thisRef: Any?, property: KProperty<*>) = box
+
+        override fun setValue(thisRef: Any?, property: KProperty<*>, value: T) {
+            box = value
+            part.setValue(thisRef, property, value.toString())
+        }
+    }
+
+    private val delegates = listOf(partOneDelegate, partTwoDelegate)
+    private var typedAnswerIdx = 0
+
+    fun intAnswer(default: Int = 0) = typedAnswer(default)
+    fun longAnswer(default: Long = 0) = typedAnswer(default)
+    fun stringAnswer(default: String = "") = typedAnswer(default)
+
+    fun <T> typedAnswer(default: T): ReadWriteProperty<Any?, T> {
+        val delegate = delegates[typedAnswerIdx++]
+        return TypedAnswer(default, delegate)
+    }
 }
 
 data class PuzzleSet(val year: Int) {
