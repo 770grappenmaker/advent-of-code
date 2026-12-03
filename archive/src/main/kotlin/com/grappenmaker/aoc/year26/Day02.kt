@@ -1,6 +1,7 @@
 package com.grappenmaker.aoc.year26
 
 import com.grappenmaker.aoc.*
+import com.grappenmaker.aoc.ksp.PuzzleEntry
 
 @PuzzleEntry
 fun PuzzleSet.day02() = puzzle(day = 2) {
