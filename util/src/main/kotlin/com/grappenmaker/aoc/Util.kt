@@ -221,8 +221,30 @@ fun <T> Iterable<T>.permPairs(): List<Pair<T, T>> {
 
 fun <T> Iterable<T>.permPairsExclusive(): List<Pair<T, T>> {
     val result = mutableListOf<Pair<T, T>>()
-    forEachIndexed { idx, v -> filterIndexed { idx2, _ -> idx != idx2 }.mapTo(result) { v to it } }
+    for ([idx, v] in withIndex()) {
+        for ([idx2, v2] in withIndex()) {
+            if (idx != idx2) result += v to v2
+        }
+    }
     return result
+}
+
+fun <T> List<T>.permPairsOrd(): List<Pair<T, T>> {
+    val result = mutableListOf<Pair<T, T>>()
+    for ([idx, v] in withIndex()) {
+        for (idx2 in idx + 1..<size) {
+            result += v to get(idx2)
+        }
+    }
+    return result
+}
+
+fun <T> List<T>.permPairsOrdSeq() = sequence {
+    for ([idx, v] in withIndex()) {
+        for (idx2 in idx + 1..<size) {
+            yield(v to get(idx2))
+        }
+    }
 }
 
 fun <T> Iterable<T>.permPairsExclusiveSeq() = sequence {

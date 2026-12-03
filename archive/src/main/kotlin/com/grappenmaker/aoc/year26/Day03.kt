@@ -9,25 +9,17 @@ fun PuzzleSet.day03() = puzzle(day = 3) {
     var p2 by intAnswer()
     val g = inputLines.asGrid { it == '#' }
 
-    for (p in g.findPointsValued(true)) {
-        for (dx in 0..(g.width - p.x)) {
-            for (dy in -(g.height + p.y)..(g.height - p.y)) {
-                if (dx == 0 && dy == 0) continue
+    for ([tl, tr] in g.filterTrue().permPairsOrdSeq()) {
+        val d = tr - tl
+        val br = Point(x = tr.x - d.y, y = tr.y + d.x)
+        val bl = Point(x = tl.x - d.y, y = tl.y + d.x)
 
-                val tl = p
-                val tr = Point(x = tl.x + dx, y = tl.y + dy)
-                val br = Point(x = tr.x - dy, y = tr.y + dx)
-                val bl = Point(x = tl.x - dy, y = tl.y + dx)
+        if (bl !in g || br !in g) continue
+        if (!g[bl] || !g[br]) continue
 
-                if (tr !in g || bl !in g || br !in g) continue
-                if (!g[tr] || !g[bl] || !g[br]) continue
-
-                val corners = listOf(tl, tr, br, bl)
-                if (p != corners.minWith(compareBy({ it.x }, { it.y }))) continue
-
-                if (dy == 0) p1++
-                p2++
-            }
-        }
+        if (d.y == 0) p1++
+        p2++
     }
+
+    p2 /= 2
 }
