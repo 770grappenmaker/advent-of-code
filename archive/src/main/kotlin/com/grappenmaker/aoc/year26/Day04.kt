@@ -1,8 +1,10 @@
 package com.grappenmaker.aoc.year26
 
 import com.grappenmaker.aoc.*
+import com.grappenmaker.aoc.ksp.PuzzleEntry
 
-fun main() = simplePuzzle(4, 2026) {
+@PuzzleEntry
+fun PuzzleSet.day04() = puzzle(day = 4) {
     fun solve(l: String): Int {
         outer@ for (p in 1..<l.length) {
             for (i in 0..<p) {
