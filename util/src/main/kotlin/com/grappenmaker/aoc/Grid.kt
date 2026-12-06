@@ -17,10 +17,6 @@ import kotlin.math.sqrt
 // TODO: due to moving away from the distinction between mutable and regular grids in implementation,
 // TODO: we could remove a lot of duplicate code
 
-val dAdjacentSides = enumEntries<Direction>().map { it.toPoint() }
-val dAdjacentDiagonals = listOf(DOWN + RIGHT, UP + RIGHT, DOWN + LEFT, UP + LEFT)
-val dAllAdjacent = dAdjacentSides + dAdjacentDiagonals
-
 data class Point(val x: Int, val y: Int)
 data class PointL(val x: Long, val y: Long)
 
@@ -34,6 +30,11 @@ val PointL.row get() = y
 val PointL.c get() = x
 val PointL.column get() = x
 
+val Point.up get() = this + UP
+val Point.down get() = this + DOWN
+val Point.left get() = this + LEFT
+val Point.right get() = this + RIGHT
+
 fun Point.toL() = PointL(x.toLong(), y.toLong())
 
 fun Pair<Int, Int>.toPoint() = Point(first, second)
@@ -41,16 +42,43 @@ fun Point.toIndex(width: Int) = x + y * width
 fun asPointIndex(x: Int, y: Int, width: Int) = x + y * width
 fun pointFromIndex(index: Int, width: Int) = Point(index % width, index / width)
 
-// TODO: maybe rewrite this?
-private fun Point.getAdjacent(of: List<Point>, width: Int, height: Int) =
-    of.map { this + it }.filter { it.x in 0..<width && it.y in 0..<height }
+// copypasta mjam what is abstraction specialization for breakfast
+fun Point.adjacentSides(width: Int, height: Int) = buildList {
+    if (x > 0) add(left)
+    if (x < width - 1) add(right)
+    if (y > 0) add(down)
+    if (y < height - 1) add(up)
+}
 
-fun Point.adjacentSides(width: Int, height: Int) = getAdjacent(dAdjacentSides, width, height)
-fun Point.adjacentSidesInf() = dAdjacentSides.map { it + this }
-fun Point.adjacentDiagonals(width: Int, height: Int) = getAdjacent(dAdjacentDiagonals, width, height)
-fun Point.adjacentDiagonalsInf() = dAdjacentDiagonals.map { it + this }
-fun Point.allAdjacent(width: Int, height: Int) = getAdjacent(dAllAdjacent, width, height)
-fun Point.allAdjacentInf() = dAllAdjacent.map { it + this }
+fun Point.adjacentSidesInf() = listOf(up, down, left, right)
+
+fun Point.allAdjacent(width: Int, height: Int) = buildList {
+    for (dx in -1..1) {
+        val nx = x + dx
+        if (nx !in 0..<width) continue
+
+        for (dy in -1..1) {
+            if (dx == 0 && dy == 0) continue
+
+            val ny = y + dy
+            if (ny !in 0..<height) continue
+
+            add(Point(nx, ny))
+        }
+    }
+}
+
+fun Point.allAdjacentInf() = buildList {
+    for (dx in -1..1) {
+        val nx = x + dx
+        for (dy in -1..1) {
+            if (dx != 0 || dy != 0) {
+                val ny = y + dy
+                add(Point(nx, ny))
+            }
+        }
+    }
+}
 
 fun Point.adjacentTo(other: Point) = abs(x - other.x) <= 1 && abs(y - other.y) <= 1
 fun Point.clamp(bx: Int, by: Int) = Point(min(max(x, -bx), bx), min(max(y, -by), by))
@@ -161,9 +189,6 @@ interface Plane {
 
     fun Point.adjacentSides() = if (this@Plane is InfiniteGrid<*>) adjacentSidesInf() else adjacentSides(width, height)
     fun Point.adjacentSideIndices() = adjacentSides().toIndices()
-
-    fun Point.adjacentDiagonals() = if (this@Plane is InfiniteGrid<*>) adjacentDiagonalsInf() else adjacentDiagonals(width, height)
-    fun Point.adjacentDiagonalIndices() = adjacentDiagonals().toIndices()
 
     fun Point.allAdjacent() = if (this@Plane is InfiniteGrid<*>) allAdjacentInf() else allAdjacent(width, height)
     fun Point.allAdjacentIndices() = allAdjacent().toIndices()
@@ -299,8 +324,6 @@ interface GridLike<T> : Plane, Iterable<T> {
 
     fun Point.adjacentSideElements() = adjacentSides().map { get(it) }
     fun Point.adjacentSideIndexed() = adjacentSides().map { it to get(it) }
-    fun Point.adjacentDiagonalElements() = adjacentDiagonals().map { get(it) }
-    fun Point.adjacentDiagonalIndexed() = adjacentDiagonals().map { it to get(it) }
     fun Point.allAdjacentElements() = allAdjacent().map { get(it) }
     fun Point.allAdjacentIndexed() = allAdjacent().map { it to get(it) }
 
@@ -309,12 +332,14 @@ interface GridLike<T> : Plane, Iterable<T> {
 //    fun rowValues(row: Int) = elements.slice(width * row..<width * (row + 1))
 //    fun columnValues(column: Int) = elements.slice(column..width * maxY + column step width)
 
+    operator fun get(key: Int) = elements[key]
     operator fun get(key: Point) = if (key !in this) error("Invalid key $key") else elements[key.toIndex()]
     fun getOrNull(by: Point) = if (by !in this) null else get(by)
 }
 
 interface MutableGridLike<T> : GridLike<T> {
-    operator fun set(by: Point, value: T): T
+    operator fun set(by: Int, value: T): T
+    operator fun set(by: Point, value: T): T = set(by.toIndex(), value)
 }
 
 val <T> GridLike<T>.rowsValues get() = yRange.map { rowValues(it) }
@@ -329,7 +354,6 @@ data class MutableGrid<T>(
         assertDimensions(width, height)
     }
 
-    override operator fun set(by: Point, value: T) = set(by.toIndex(), value)
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other !is GridLike<*>) return false
@@ -414,9 +438,15 @@ private fun <T> List<T>.assertDimensions(width: Int, height: Int) = require(size
     "Dimensions of list does not match ($width x $height = ${width * height} != $size)"
 }
 
-fun intGrid(width: Int, height: Int): GridLike<Int> = MutableGrid(width, height, IntArray(width * height).toMutableList())
-fun mutableIntGrid(width: Int, height: Int): MutableGridLike<Int> = MutableGrid(width, height, IntArray(width * height).toMutableList())
-fun booleanGrid(width: Int, height: Int): GridLike<Boolean> = MutableGrid(width, height, BooleanArray(width * height).toMutableList())
+fun intGrid(width: Int, height: Int): GridLike<Int> =
+    MutableGrid(width, height, IntArray(width * height).toMutableList())
+
+fun mutableIntGrid(width: Int, height: Int): MutableGridLike<Int> =
+    MutableGrid(width, height, IntArray(width * height).toMutableList())
+
+fun booleanGrid(width: Int, height: Int): GridLike<Boolean> =
+    MutableGrid(width, height, BooleanArray(width * height).toMutableList())
+
 fun mutableBooleanGrid(width: Int, height: Int): MutableGridLike<Boolean> =
     MutableGrid(width, height, BooleanArray(width * height).toMutableList())
 
@@ -982,6 +1012,7 @@ class MutableSubGrid<T>(
         }
     }
 
+    override fun set(by: Int, value: T) = parent.set(by + start.toIndex(parent.width), value)
     override fun set(by: Point, value: T) = parent.set(by + start, value)
 
     override val elements: MutableList<T> = object : AbstractMutableList<T>(), MutableList<T> {
