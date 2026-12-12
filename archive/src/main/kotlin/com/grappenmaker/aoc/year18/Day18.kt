@@ -20,7 +20,7 @@ fun PuzzleSet.day18() = puzzle(day = 18) {
         }
     }
 
-    fun Grid<Char>.value() = countContains('|') * countContains('#')
+    fun GridLike<Char>.value() = countContains('|') * countContains('#')
     partOne = solve(10).value().toString()
     partTwo = solve(1000000000).value().toString()
 }

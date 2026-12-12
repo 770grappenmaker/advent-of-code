@@ -20,7 +20,7 @@ fun PuzzleSet.day2() = puzzle {
         ##D##
     """.trimIndent().lines().asCharGrid()
 
-    fun Grid<Char>.solve(partTwo: Boolean) =
+    fun GridLike<Char>.solve(partTwo: Boolean) =
         insns.scan(Point(1, 1)) { acc, curr ->
             curr.fold(acc) { a, c ->
                 val newPoint = (a + c).clamp()

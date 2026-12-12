@@ -9,7 +9,7 @@ import java.util.*
 fun PuzzleSet.day23() = puzzle(day = 23) {
     fun List<String>.parse() = map { it.padEnd(inputLines.first().length, ' ') }.asCharGrid()
 
-    fun solve(grid: Grid<Char>): String {
+    fun solve(grid: GridLike<Char>): String {
         fun Point.bucket() = if (x in 3..9 && y >= 2) (x - 3) / 2 else null
 
         data class Amphipod(
@@ -50,10 +50,10 @@ fun PuzzleSet.day23() = puzzle(day = 23) {
         fun adaptedDijkstra(): DijkstraPath<State> = with(grid) {
             val start = State(initial.toSet())
             val seen = hashSetOf(start)
-            val queue = PriorityQueue(compareBy<Pair<State, Int>> { (_, c) -> c })
+            val queue = PriorityQueue(compareBy<Pair<State, Int>> { it.second })
                 .also { it.add(start to 0) }
 
-            queue.drain { (state, currentCost) ->
+            queue.drain { [state, currentCost] ->
                 if (state.done.size == 4) return DijkstraPath(
                     end = state,
                     path = emptyList(),

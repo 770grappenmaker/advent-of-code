@@ -20,7 +20,7 @@ fun PuzzleSet.day8() = puzzle {
                 }
 
                 "rect" -> {
-                    val (w, h) = split[1].split("x").map(String::toInt)
+                    val [w, h] = split[1].split("x").map(String::toInt)
                     sizedRect(w, h).points.forEach { enable(it) }
                 }
 

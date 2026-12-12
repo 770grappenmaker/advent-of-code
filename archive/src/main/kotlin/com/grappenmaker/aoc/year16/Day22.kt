@@ -14,13 +14,13 @@ fun PuzzleSet.day22() = puzzle(day = 22) {
     )
 
     val nodes = inputLines.drop(2).map { l ->
-        val (x, y, s, u, a) = l.splitInts()
+        val [x, y, s, u, a] = l.splitInts()
         Node(x, y, s, u, a)
     }
 
-    partOne = nodes.permPairsExclusive().count { (a, b) -> a.used != 0 && a.used <= b.available }.toString()
+    partOne = nodes.permPairsExclusive().count { [a, b] -> a.used != 0 && a.used <= b.available }.toString()
 
-    val grid = nodes.associateBy { Point(it.x, it.y) }.asGrid()
+    val grid = nodes.associateBy { Point(it.x, it.y) }.mapAsGrid()
     val goal = grid.topLeftCorner
 
     data class State(

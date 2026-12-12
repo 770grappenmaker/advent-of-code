@@ -43,16 +43,16 @@ fun PuzzleSet.day24() = puzzle {
         }
     }
 
-    fun Grid<Char>.adj(curr: SearchState) =
+    fun GridLike<Char>.adj(curr: SearchState) =
         (curr.pos.adjacentSides() + curr.pos).filter { this[it] != '#' && it !in states[curr.time] }
 
-    fun Grid<Char>.p1() = bfs(
+    fun GridLike<Char>.p1() = bfs(
         SearchState(from),
         isEnd = { it.pos == to },
         neighbors = { curr -> adj(curr).map { SearchState(it, curr.time + 1) } },
     ).end!!.time - 1
 
-    fun Grid<Char>.p2() = bfs(
+    fun GridLike<Char>.p2() = bfs(
         SearchState(from),
         isEnd = { it.pos == to && it.seenEnd && it.seenStart },
         neighbors = { curr ->

@@ -7,12 +7,12 @@ fun PuzzleSet.day04() = puzzle(day = 4) {
     val od = dl.first().split(",").map(String::toInt)
     val bs = dl.drop(1).map { s ->
         val g = s.lines().map { it.splitInts() }.asGrid().asMutableGrid()
-        g to mutableBooleanGrid(g.width, g.height)
+        g to mutableBooleanGrid(g.width, g.height).asMutableGrid()
     }
 
     val wins = mutableListOf<Long>()
 
-    for (n in od) for ((nums, marked) in bs) {
+    for (n in od) for ([nums, marked] in bs) {
         if (marked.isEmpty()) continue
 
         val mark = nums.findPointsValued(n).singleOrNull() ?: continue

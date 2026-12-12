@@ -6,7 +6,7 @@ import com.grappenmaker.aoc.ksp.PuzzleEntry
 
 @PuzzleEntry
 fun PuzzleSet.day20() = puzzle(20) {
-    val (algo, input) = input.split("\n\n")
+    val [algo, input] = input.split("\n\n")
     val lookup = algo.map { it == '#' }
     val image = input.lines().asGrid { it == '#' }
 
@@ -17,7 +17,7 @@ fun PuzzleSet.day20() = puzzle(20) {
     )
 
     fun stepN(n: Int): String {
-        fun Grid<Boolean>.step(default: Boolean): Grid<Boolean> {
+        fun GridLike<Boolean>.step(default: Boolean): GridLike<Boolean> {
             val new = expandEmpty()
             return new.mapIndexedElements { loc, _ ->
                 lookup[

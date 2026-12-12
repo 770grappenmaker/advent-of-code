@@ -367,18 +367,18 @@ data class MutableGrid<T>(
 inline fun <T> MutableGrid<T>.mapInPlaceIndexedElements(transform: (Point, T) -> T) =
     elements.mapInPlaceIndexed { idx, t -> transform(pointFromIndex(idx), t) }
 
-fun <T> MutableGrid<T>.setColumn(index: Int, values: List<T>) {
+fun <T> MutableGridLike<T>.setColumn(index: Int, values: List<T>) {
     require(values.size == height) { "Invalid length ${values.size} for height $height" }
     column(index).zip(values).forEach { [point, value] -> this[point] = value }
 }
 
-fun <T> MutableGrid<T>.setRow(index: Int, values: List<T>) {
+fun <T> MutableGridLike<T>.setRow(index: Int, values: List<T>) {
     require(values.size == width) { "Invalid length ${values.size} for width $width" }
     row(index).zip(values).forEach { [point, value] -> this[point] = value }
 }
 
-fun <T> MutableGrid<T>.rotateRow(row: Int, amount: Int) = setRow(row, rowValues(row).rotate(amount))
-fun <T> MutableGrid<T>.rotateColumn(column: Int, amount: Int) = setColumn(column, columnValues(column).rotate(amount))
+fun <T> MutableGridLike<T>.rotateRow(row: Int, amount: Int) = setRow(row, rowValues(row).rotate(amount))
+fun <T> MutableGridLike<T>.rotateColumn(column: Int, amount: Int) = setColumn(column, columnValues(column).rotate(amount))
 
 fun <T> MutableGrid<T>.insert(other: GridLike<T>, at: Point) {
     var currIdx = at.toIndex()

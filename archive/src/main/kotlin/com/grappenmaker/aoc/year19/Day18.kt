@@ -10,7 +10,7 @@ fun PuzzleSet.day18() = puzzle(day = 18) {
     val grid = inputLines.asCharGrid()
     val totalKeys = grid.elements.count(Char::isKey)
 
-    fun Grid<Char>.adj(point: Point, keys: Set<Char>) = point.adjacentSides().filter {
+    fun GridLike<Char>.adj(point: Point, keys: Set<Char>) = point.adjacentSides().filter {
         when (val v = this[it]) {
             in 'A'..'Z' -> v.lowercaseChar() in keys
             '#' -> false
@@ -21,7 +21,7 @@ fun PuzzleSet.day18() = puzzle(day = 18) {
     data class SolveDistance(val key: Point, val moved: Point, val distance: Int)
     data class MemoEntry(val keys: Set<Char>, val pos: Set<Point>)
 
-    fun Grid<Char>.solve(
+    fun GridLike<Char>.solve(
         keys: Set<Char> = emptySet(),
         pos: Set<Point> = findPointsValued('@').toSet(),
         memo: MutableMap<MemoEntry, Int> = mutableMapOf()
@@ -34,7 +34,7 @@ fun PuzzleSet.day18() = puzzle(day = 18) {
                 val queue = queueOf(toMove to 0)
                 val seen = hashSetOf(toMove)
 
-                queue.drain { (curr, dist) ->
+                queue.drain { [curr, dist] ->
                     val value = this@solve[curr]
                     if (value.isKey() && value !in keys) add(SolveDistance(curr, toMove, dist))
                     else adj(curr, keys).forEach { if (seen.add(it)) queue.addFirst(it to dist + 1) }

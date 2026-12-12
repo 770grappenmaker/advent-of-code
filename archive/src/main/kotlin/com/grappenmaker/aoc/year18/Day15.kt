@@ -15,7 +15,7 @@ fun PuzzleSet.day15() = puzzle(day = 15) {
     }
 
     val toDiscuss = initialGrid.points.filterNot { initialGrid[it] == Wall }
-    data class State(val grid: Grid<Square>, val canContinue: Boolean = true, val elfDied: Boolean = false)
+    data class State(val grid: GridLike<Square>, val canContinue: Boolean = true, val elfDied: Boolean = false)
 
     // stupidly bad code ahead
     fun State.step(): State {
@@ -67,7 +67,7 @@ fun PuzzleSet.day15() = puzzle(day = 15) {
         }.asGrid(), true, newElfDied)
     }
 
-    fun Grid<Square>.healthSum() = elements.filterIsInstance<Battler>().sumOf { it.hp }
+    fun GridLike<Square>.healthSum() = elements.filterIsInstance<Battler>().sumOf { it.hp }
     fun IndexedValue<State>.outcome() = (index - 1) * value.grid.healthSum()
 
     partOne = generateSequence(State(initialGrid)) { it.step() }
