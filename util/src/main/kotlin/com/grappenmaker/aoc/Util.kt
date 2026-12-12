@@ -1068,3 +1068,41 @@ class UnionFind<T : Any> {
         val root: Entry get() = parent?.root?.also { parent = it } ?: this
     }
 }
+
+fun Long.sqrtFloor(): Long {
+    require(this >= 0)
+    if (this in 0..1) return this
+
+    // newton works, binary search too. let's go with that
+    var l = 1L
+    var h = this
+
+    while (l <= h) {
+        val mid = (l + h) / 2
+        val sq = mid * mid
+
+        if (sq == this) return mid
+        if (sq < this) l = mid + 1 else h = mid - 1
+    }
+
+    return l - 1
+}
+
+fun Int.sqrtFloor(): Int {
+    require(this >= 0)
+    if (this in 0..1) return this
+
+    // newton works, binary search too. let's go with that
+    var l = 1
+    var h = this
+
+    while (l <= h) {
+        val mid = (l + h) / 2
+        val sq = mid * mid
+
+        if (sq == this) return mid
+        if (sq < this) l = mid + 1 else h = mid - 1
+    }
+
+    return l - 1
+}

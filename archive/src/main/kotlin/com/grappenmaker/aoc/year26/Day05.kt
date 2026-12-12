@@ -1,8 +1,10 @@
 package com.grappenmaker.aoc.year26
 
-import com.grappenmaker.aoc.simplePuzzle
+import com.grappenmaker.aoc.*
+import com.grappenmaker.aoc.ksp.PuzzleEntry
 
-fun main() = simplePuzzle(5, 2026) {
+@PuzzleEntry
+fun PuzzleSet.day05() = puzzle(day = 5) {
     val buts = input.split(" ")
 
     fun Set<String>.solve() = mapNotNullTo(hashSetOf()) { it.removePrefix("0").toIntOrNull() }.sum()

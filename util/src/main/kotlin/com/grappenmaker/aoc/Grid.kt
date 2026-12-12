@@ -599,6 +599,40 @@ inline fun <T> dijkstra(
     return null
 }
 
+data class AstarNode<T>(val curr: T, val d: Int, val heur: Int)
+
+inline fun <T> astar(
+    initial: T, // assuming start is cost zero
+    isEnd: (T) -> Boolean,
+    neighbors: (T) -> Iterable<T>,
+    crossinline findCost: (T) -> Int,
+    crossinline heuristic: (T) -> Int,
+): DijkstraPath<T>? {
+    val dist = hashMapOf(initial to 0)
+    val cameFrom = hashMapOf<T, T>()
+    val queue = PriorityQueue<AstarNode<T>>(compareBy { it.d + it.heur })
+    queue.add(AstarNode(initial, 0, heuristic(initial)))
+
+    queue.drain { [current, currentCost] ->
+        if (isEnd(current)) return DijkstraPath(
+            end = current,
+            path = generateSequence(current) { cameFrom[it] }.toList().asReversed(),
+            cost = currentCost
+        )
+
+        for (new in neighbors(current)) {
+            val nd = currentCost + findCost(new)
+            if (nd >= (dist[new] ?: Int.MAX_VALUE)) continue
+
+            dist[new] = nd
+            cameFrom[new] = current
+            queue.offer(AstarNode(new, nd, heuristic(new)))
+        }
+    }
+
+    return null
+}
+
 fun <T> GridLike<T>.dijkstra(
     initial: Point,
     isEnd: (Point) -> Boolean,
@@ -785,11 +819,11 @@ class InfiniteGrid<T>(val map: MutableMap<Point, T> = hashMapOf()) : GridLike<T>
         var gx = Int.MIN_VALUE
         var gy = Int.MIN_VALUE
 
-        for (k in keys) {
-            sx = min(k.x, sx)
-            sy = min(k.y, sy)
-            gx = max(k.x, gx)
-            gy = max(k.y, gy)
+        for ((x, y) in keys) {
+            sx = min(x, sx)
+            sy = min(y, sy)
+            gx = max(x, gx)
+            gy = max(y, gy)
         }
 
         val width = gx - sx + 1
