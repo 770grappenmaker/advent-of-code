@@ -46,8 +46,8 @@ fun pointFromIndex(index: Int, width: Int) = Point(index % width, index / width)
 fun Point.adjacentSides(width: Int, height: Int) = buildList {
     if (x > 0) add(left)
     if (x < width - 1) add(right)
-    if (y > 0) add(down)
-    if (y < height - 1) add(up)
+    if (y > 0) add(up)
+    if (y < height - 1) add(down)
 }
 
 fun Point.adjacentSidesInf() = listOf(up, down, left, right)
